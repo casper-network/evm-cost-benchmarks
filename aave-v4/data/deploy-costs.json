@@ -1,0 +1,15 @@
+{
+ "gas": 329596176,
+ "parts": {
+  "library": 2752370,
+  "main_stack": 176864594,
+  "tokenization_spokes": 149979212,
+  "tokenization_count": 37
+ },
+ "cspr": 1647.98088,
+ "cspr_price": 0.003123457900453149,
+ "cspr_price_day": "2026-03-23",
+ "casper_usd": 5.1473988994317335,
+ "casper_usd_today": 2.3553580698470147,
+ "contracts_note": "63 in main stack report + 37 tokenization spokes x (implementation + proxy) + LiquidationLogic library = 138; Algorand counts 139"
+}

@@ -1,0 +1,135 @@
+# ==================================================
+# Configuration options for the JSON-RPC HTTP server
+# ==================================================
+[rpc_server.main_server]
+# Enables the JSON-RPC HTTP server.
+enable_server = true
+
+# Listening address for JSON-RPC HTTP server.  If the port is set to 0, a random port will be used.
+#
+# If the specified port cannot be bound to, a random port will be tried instead.  If binding fails,
+# the JSON-RPC HTTP server will not run, but the node will be otherwise unaffected.
+#
+# The actual bound address will be reported via a log line if logging is enabled.
+ip_address = '0.0.0.0'
+port = 7777
+
+# The global maximum rate of HTTP requests (per second) before they are limited.
+# Request will be delayed to the next one second bucket once limited.
+qps_limit = 5000
+
+# Maximum number of bytes to accept in a single request body.
+max_body_bytes = 4_000_000
+
+# Maximum number of entries accepted in one JSON-RPC batch.
+max_batch_items = 100
+
+# Soft maximum serialized JSON-RPC batch response size in bytes.
+max_batch_response_bytes = 25_000_000
+
+# Maximum number of blocks an Ethereum log query or subscription catch-up range can scan.
+max_eth_log_block_range = 10_000
+
+# How long a block/header observed on the SSE feed will be considered "latest". Once it's
+# not considered latest calls to latest will go straight to the node. "0 seconds" disables
+# it; no effect when SSE is disabled.
+latest_block_cache_ttl = "8 seconds"
+
+# Specifies which origin will be reported as allowed by RPC server.
+#
+# If left empty, CORS will be disabled.
+# If set to '*', any origin is allowed.
+# Otherwise, only a specified origin is allowed. The given string must conform to the [origin scheme](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Origin).
+cors_origin = ''
+
+# Default limit for JSON-RPC requests: maximum requests permitted in a period of time (below).
+default_limit_requests = 5000
+# Default period of time for the JSON-RPC request limit (above) in human-readable format.
+default_limit_period = "1s"
+
+# Limit for JSON-RPC method "get_status". See description for `default_limit_requests` and
+# `default_limit_period` above.
+[rpc_server.main_server.limits.info_get_status]
+requests = 200
+period = "1s"
+
+# =========================================
+# Configuration options for the node client
+# =========================================
+[rpc_server.node_client]
+# The address of the node to connect to.
+ip_address = '127.0.0.1'
+port = 7779
+# The node's REST API port, used to fetch node status over HTTP (e.g. for eth_syncing) instead
+# of the binary port.
+rest_port = 8888
+# Maximum size of a message in bytes.
+max_message_size_bytes = 134_217_728
+# Timeout for a node request in seconds.
+message_timeout_secs = 10
+# Timeout specifying how long to wait for binary port client to be available.
+client_access_timeout_secs = 10
+# The amount of time in milliseconds to wait between sending keepalive requests.
+keepalive_timeout_ms = 4_000
+
+[rpc_server.node_client.exponential_backoff]
+# The initial delay in milliseconds before the first retry.
+initial_delay_ms = 1000
+# The maximum delay in milliseconds before a retry.
+max_delay_ms = 32_000
+# The multiplier to apply to the previous delay to get the next delay.
+coefficient = 2
+# Maximum number of connection attempts.
+max_attempts = 30
+
+# ====================================================================
+# Configuration options for the persistent (LMDB-backed) binary port
+# cache. Caches immutable, identifier-addressed historical data (block
+# headers, blocks with signatures, transactions with execution info)
+# fetched over the node's binary port, surviving sidecar restarts.
+# Remove this section to disable it.
+# ====================================================================
+[rpc_server.binary_port_cache]
+# Directory backing the LMDB environment. Created on startup if missing.
+path = '/var/lib/casper-sidecar/binary_port_cache'
+# Upper bound (bytes) on the LMDB environment size (map_size). This is a
+# hard ceiling fixed at startup and is not grown automatically.
+max_size_bytes = 536_870_912
+
+# ==================================================
+# Configuration options for the SSE event listener
+# ==================================================
+# The RPC server consumes the node's SSE stream to keep an in-process cache of the
+# latest block / block header warm (see main_server.latest_block_cache_ttl) and to
+# react to protocol-version changes. Event persistence is disabled here, so no
+# database is used - the outbound SSE endpoint still republishes the live stream.
+[sse_server]
+enable_server = true
+disable_event_persistence = true
+
+[[sse_server.connections]]
+ip_address = "127.0.0.1"
+sse_port = 9999
+rest_port = 8888
+max_attempts = 10000
+delay_between_retries_in_seconds = 5
+allow_partial_connection = false
+enable_logging = true
+
+[sse_server.event_stream_server]
+# Outbound SSE port exposed by the sidecar.
+port = 19999
+max_concurrent_subscribers = 100
+event_stream_buffer_length = 5000
+
+# A storage folder must be defined whenever the SSE server is enabled, even with
+# event persistence disabled. No [storage.sqlite_config] / [storage.postgresql_config]
+# section => no database.
+[storage]
+storage_folder = "/var/lib/casper-sidecar"
+
+[admin_api_server]
+enable_server = true
+port = 18887
+max_concurrent_requests = 1
+max_requests_per_second = 10
